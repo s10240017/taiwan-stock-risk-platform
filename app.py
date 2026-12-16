@@ -57,10 +57,14 @@ def calculate_risk(data: pd.DataFrame, confidence: float):
     daily_volatility = returns.std()
     annualized_volatility = daily_volatility * np.sqrt(252)
 
-    wealth_index = (1 + returns).cumprod()
-    running_peak = wealth_index.cummax()
-    drawdown = wealth_index / running_peak - 1
-    max_drawdown = drawdown.min()
+    wealth_index = pd.concat([
+    pd.Series([1.0], index=[returns.index[0] - pd.Timedelta(days=1)]),
+    (1 + returns).cumprod()
+])
+
+running_peak = wealth_index.cummax()
+drawdown = wealth_index / running_peak - 1
+max_drawdown = drawdown.min()
 
     quantile_return = returns.quantile(1 - confidence)
     historical_var = -quantile_return
